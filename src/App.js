@@ -1,25 +1,47 @@
-import logo from './logo.svg';
 import './App.css';
+import React, { createContext, useContext, useState } from 'react';
 
-function App() {
+const ThemeContext = createContext();
+
+const ThemeProvider = ({ children }) => {
+  const [theme, setTheme] = useState('Light');
+
+  const toggleTheme = () => {
+    setTheme(prevTheme => (prevTheme === 'Light' ? 'Dark' : 'Light'));
+  };
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+      {children}
+    </ThemeContext.Provider>
+  );
+};
+
+function ThemedComponent() {
+  const { theme, toggleTheme } = useContext(ThemeContext);
+
+  return (
+    <div
+      style={{
+        background: theme === 'Light' ? '#fff' : '#333',
+        color: theme === 'Light' ? '#000' : '#fff',
+        padding: '20px',
+        textAlign: 'center',
+      }}
+    >
+      <p>Current Theme: {theme}</p>
+      <button onClick={toggleTheme}>Toggle Theme</button>
     </div>
   );
 }
 
+function App() {
+  return (
+    <ThemeProvider>
+      <ThemedComponent />
+    </ThemeProvider>
+  );
+}
+
 export default App;
+
